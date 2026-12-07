@@ -31,7 +31,6 @@ An automated workflow checks each customer's budget and assigns a lead status.
 ## 6. Test Cases
 
 | Customer Budget | Expected Result |
-|---|---|
 | ₦75,000 | Priority |
 | ₦20,000 | Standard |
 | ₦50,000 | Priority |
