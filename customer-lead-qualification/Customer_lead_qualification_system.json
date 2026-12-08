@@ -1,0 +1,224 @@
+{
+  "name": "Customer lead qualification system",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f15cad9d-08be-4a3d-99d7-a72ff249de9b",
+              "leftValue": "={{ $json.budget }}",
+              "rightValue": 50000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        16
+      ],
+      "id": "c8843867-44f5-4ea5-ab7c-59b37edaf7b1",
+      "name": "Check Customer Budget"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53a64ae2-fc1b-4007-9d02-d75bdd6d1dcf",
+              "name": "customer_name",
+              "value": "John",
+              "type": "string"
+            },
+            {
+              "id": "afab8c39-a87a-49e6-8626-702d8f7ad4c7",
+              "name": "email",
+              "value": "john@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "c17fc348-16c6-4f12-8cfc-e0ed44a65f9a",
+              "name": "service",
+              "value": "website design",
+              "type": "string"
+            },
+            {
+              "id": "fe962e85-c89b-45e3-bc76-8e8c69faf8c3",
+              "name": "budget",
+              "value": 30000,
+              "type": "number"
+            },
+            {
+              "id": "7a39ebad-5ce1-405f-a578-63be054c87ef",
+              "name": "message",
+              "value": "I need a website for my business",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        160,
+        16
+      ],
+      "id": "2e1b294f-a8bf-40d3-85e1-009b12847b4f",
+      "name": "Customer_details"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bb418c3d-5c96-466b-90a9-72a667096731",
+      "name": "Start workflow"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "64336dcd-fea3-460e-95f9-b2848b4177ef",
+              "name": "lead_status",
+              "value": "priority",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        608,
+        -80
+      ],
+      "id": "922fa508-3b8a-4022-be09-240b526e997f",
+      "name": "priority lead"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f89bc9ae-d088-4d22-ae8e-e7b0b46a43f7",
+              "name": "lead_status",
+              "value": "standard",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        608,
+        144
+      ],
+      "id": "2e06553d-da00-4b96-8ccd-7459ec8cc1a5",
+      "name": "standard lead"
+    },
+    {
+      "parameters": {
+        "content": "to check the budget of a customer if it is of priority based or standard\n",
+        "height": 112,
+        "width": 176
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        -304
+      ],
+      "typeVersion": 1,
+      "id": "fe9e53aa-19d5-439e-ac12-0634ecbf2482",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Customer_details": {
+      "main": [
+        [
+          {
+            "node": "Check Customer Budget",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Customer Budget": {
+      "main": [
+        [
+          {
+            "node": "priority lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "standard lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start workflow": {
+      "main": [
+        [
+          {
+            "node": "Customer_details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "5f12f23e-aa0c-4a65-9954-997e25917528",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [
+    {
+      "id": "960caa03-4cec-44a7-a2fd-c36660397d0f",
+      "name": "cleaning",
+      "nodeIds": [
+        "c8843867-44f5-4ea5-ab7c-59b37edaf7b1",
+        "2e1b294f-a8bf-40d3-85e1-009b12847b4f"
+      ]
+    }
+  ],
+  "id": "xz2Bi0OUdm0ox8io",
+  "tags": []
+}
