@@ -1,0 +1,164 @@
+{
+  "name": "Berlin Weather log",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "668610fd-177c-412a-8ac5-0334d54f0537",
+      "name": "Weather log"
+    },
+    {
+      "parameters": {
+        "url": "https://mockingbird.n8n.io/v1/weather/berlin",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c0a8f6c9-fb49-4054-9850-ff47a8ed2bd7",
+      "name": "get berlin weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "37524d44-f424-462d-b0ec-e278eb729401",
+              "name": "Report",
+              "value": "=The temperature in {{ $json.city }} is {{ $json.temp_c }}°C. It is currently {{ $json.condition }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "601da334-7356-4603-a34b-e78e817cdf4e",
+      "name": "Add weather report"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Up1bZwsTjob7TLlg",
+          "mode": "list",
+          "cachedResultName": "Weather log(Berlin)",
+          "cachedResultUrl": "/projects/fsIrYLbuYqBf5Mu0/datatables/Up1bZwsTjob7TLlg"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Report"
+          ],
+          "schema": [
+            {
+              "id": "Report",
+              "displayName": "Report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3d92c0f6-0a74-407b-8653-7208c41bb74a",
+      "name": "Get weather log"
+    },
+    {
+      "parameters": {
+        "content": "Here, we created a data table showing weather log for berlin using a schedule trigger, http request tool , edit fields and a data table ",
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        240,
+        -128
+      ],
+      "typeVersion": 1,
+      "id": "7bfed7c0-e3ad-466e-b455-b0cdc98686e6",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weather log": {
+      "main": [
+        [
+          {
+            "node": "get berlin weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get berlin weather": {
+      "main": [
+        [
+          {
+            "node": "Add weather report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add weather report": {
+      "main": [
+        [
+          {
+            "node": "Get weather log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6583e83c-9093-4c63-be02-f42b77b6e369",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "tlkgHuqcpkp59IJS",
+  "tags": []
+}
