@@ -1,0 +1,266 @@
+{
+  "name": "customer-enquiry-routing-system",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6cff22fb-b6f2-4059-b950-f8737159a938",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0d06ae7e-1230-423d-b736-002a7036ca60",
+              "name": "customer_name",
+              "value": "Sarah",
+              "type": "string"
+            },
+            {
+              "id": "46983a26-9c8a-4c26-bac2-542499f1d586",
+              "name": "email",
+              "value": "sarah@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "8d0b1ef3-7d87-44da-b044-42269c3136c3",
+              "name": "category",
+              "value": "others",
+              "type": "string"
+            },
+            {
+              "id": "37ba2bf6-9f0c-4332-af7d-30849af782ea",
+              "name": "message",
+              "value": "I have a general question",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "723afabb-ea75-4784-a1d9-b4582082de10",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "4794ebbb-196d-4540-93c3-15c831717ac7"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sales"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "aaecd4dc-5a3e-47e5-9e28-ae5afab391ef",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Support"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "e7a0e25b-3469-421d-b151-7e2607f4b7f7",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Billing"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        -32
+      ],
+      "id": "e49c4052-8eb6-46a0-a210-83274cfcd121",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  { json: { customer_name: \"Sarah\", email: \"sarah@gmail.com\", category: \"Sales\", message: \"I want to buy a service\" } },\n  { json: { customer_name: \"Sarah\", email: \"sarah@gmail.com\", category: \"Support\", message: \"I have a technical problem\" } },\n  { json: { customer_name: \"Sarah\", email: \"sarah@gmail.com\", category: \"Billing\", message: \"I need help with my invoice\" } },\n  { json: { customer_name: \"Sarah\", email: \"sarah@gmail.com\", category: \"General\", message: \"I have a general question\" } }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -256
+      ],
+      "id": "955ca6c4-9ff3-46dc-87ba-524715902c51",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "content": "I created a routing system for customer's enquiries. It collected a customer detail and grouped the service needed into the categories ",
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        272,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "76bd5c59-fc2e-44c6-aac8-ec043e87c485",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "| Customer enquiry | Expected route |\n| :--- | :--- |\n| I want to buy a service | Sales |\n| I have a technical problem | Support |\n| I need help with my invoice | Billing |\n| I have a general question | Others |",
+        "height": 320
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        704,
+        144
+      ],
+      "typeVersion": 1,
+      "id": "3f9ee496-b98b-40cc-9a44-e7042b1ab35a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### PLAY AROUND IT IN THE EDIT FIELDS\n\n| Field | Type | Sample value |\n| :--- | :--- | :--- |\n| customer_name | String | Sarah |\n| email | String | sarah@gmail.com |\n| category | String | Sales |\n| message | String | I want to buy your service |",
+        "height": 336,
+        "width": 448
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        192
+      ],
+      "typeVersion": 1,
+      "id": "40f74a97-4194-4211-a3c1-784be2b61a3a",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "CREATED A JAVASCRIPT CODE IF YOU WANT TO SEE HOW ALL 4 SWITCH NODES WORKS",
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -352,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "fdceb963-958a-40b4-bb57-db66e0dc3fde",
+      "name": "Sticky Note3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "afc7d703-9889-4e33-a2c7-7730b0d086a6",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "912ozNdJuz6P8a6D",
+  "tags": []
+}
