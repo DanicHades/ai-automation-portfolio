@@ -1,5 +1,5 @@
 {
-  "name": "workflow.json",
+  "name": "External-data-fetcher(api)",
   "nodes": [
     {
       "parameters": {
