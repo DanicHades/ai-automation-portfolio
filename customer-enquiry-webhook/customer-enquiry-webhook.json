@@ -1,0 +1,88 @@
+{
+  "name": "customer-enquiry-webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-enquiry",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6f52b6dc-4010-4341-8ac7-ec0ec8ae0d9d",
+      "name": "Webhook",
+      "webhookId": "f84218b4-0ad4-41b0-b3fc-ff18636bcbd7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3cc7338d-3c24-403d-86d7-6c1731ee821e",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "956bfb93-1b02-4a26-9e44-077622f0b2a5",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "5f4f41ec-f4b1-4acd-a890-b3779998b52b",
+              "name": "category",
+              "value": "={{ $json.body.category }}",
+              "type": "string"
+            },
+            {
+              "id": "c005c867-2278-4827-bc22-ee1f1e24b533",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3adf89ed-344a-49a3-b643-23e90889c550",
+      "name": "Edit Fields"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9cc09207-365b-4ef8-8a77-9f4421723a6b",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "Hjg6T9H00DYqoSOV",
+  "tags": []
+}
