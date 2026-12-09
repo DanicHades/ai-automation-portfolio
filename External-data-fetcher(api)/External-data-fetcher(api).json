@@ -1,0 +1,201 @@
+{
+  "name": "External-data-fetcher(api)",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users/1?utm_source=chatgpt.com",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "704d592e-80d6-4ca7-8b28-ae5c3a6dcea3",
+      "name": "Get user's details"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c972c3b-92a0-43b6-bf37-d07787dc5c46",
+              "name": "customer_name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "ac871c8b-6994-434d-8f0e-a1799f746ba6",
+              "name": "customer_email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "83920d7e-6ca5-4535-ad9d-f1660eba2229",
+              "name": "company_name",
+              "value": "={{ $json.company.name }}",
+              "type": "string"
+            },
+            {
+              "id": "74b83d8d-5f5c-4da3-9c1c-f0adfe9152df",
+              "name": "website",
+              "value": "={{ $json.website }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "978bcc9c-a90c-4a87-95b6-0dc729108c3e",
+      "name": "retrieve information needed"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f72f73d6-4ed2-470f-baec-922f9582f798",
+      "name": "manual start"
+    },
+    {
+      "parameters": {
+        "content": "### External API Fetcher\nI worked on extracting information from a public testing API and retrieved relevant information "
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "52546191-6225-4d5c-ad21-9a3a420c5f5d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Gw6Ec3QwHdvwXgPY",
+          "mode": "list",
+          "cachedResultName": "External API",
+          "cachedResultUrl": "/projects/fsIrYLbuYqBf5Mu0/datatables/Gw6Ec3QwHdvwXgPY"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "customer_email",
+              "displayName": "customer_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "00be3e73-f278-4636-889c-2f21ae432b06",
+      "name": "Insert row"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get user's details": {
+      "main": [
+        [
+          {
+            "node": "retrieve information needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "manual start": {
+      "main": [
+        [
+          {
+            "node": "Get user's details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "retrieve information needed": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bf57a22a-cb4c-4952-a789-8ab0774c2f6c",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "Dshlwo7w55E1H9iE",
+  "tags": []
+}
