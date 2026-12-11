@@ -1,0 +1,447 @@
+{
+  "name": "Customer Enquiry Processing System workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer_processing",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        96
+      ],
+      "id": "71d02393-9f8a-4cc0-b7e0-50e47103be5e",
+      "name": "Webhook",
+      "webhookId": "074ab2fd-913a-42dc-8b1b-d27ae59d7ab9"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f511b87f-e2d4-4df3-bce2-ccd7ca6533e2",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "fb326861-8646-461b-8180-e11bf5bd6993",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "aefc4a94-56e7-4e6c-ac29-93fbe762206a",
+              "name": "category",
+              "value": "={{ $json.body.category }}",
+              "type": "string"
+            },
+            {
+              "id": "2d3de0e3-1dda-472f-9df2-c49b3e95b1a6",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        96
+      ],
+      "id": "2aeb3a25-bdfd-4597-a9a4-8ef714ba129a",
+      "name": "customer details"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f00b4ce1-3190-4596-8c19-64484483cc22",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b9a742c6-3ff7-475f-bba3-3ebbe89a31d9",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a7469d87-5d32-4049-9de7-564e299cb86a",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "73995769-1f87-443f-876e-c75e363d2e27",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        96
+      ],
+      "id": "cf65188e-86ed-4da7-9b9a-ad761ed7ad83",
+      "name": "STATUS"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58f14b12-712a-4c3c-8da0-ad3b72b9d60b",
+              "name": "lead_status",
+              "value": "needs review",
+              "type": "string"
+            },
+            {
+              "id": "17c22e37-0349-433a-9b73-79f66ea891ed",
+              "name": "review_reason",
+              "value": "Incomplete customer information",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        640,
+        256
+      ],
+      "id": "11b102b0-7931-45af-801f-c60b134e75b0",
+      "name": "Incomplete details (needs review)"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ee5f1032-ba0c-496c-b5e2-f8e037d324aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SALES"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0b552a3c-ef62-405e-9050-9e4138a858ae",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SUPPORT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "eba4a21b-5a39-4936-bd1b-5d1bf58f6010",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BILLING"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "971d96ce-6239-4ee3-a8a7-c853ba781926",
+      "name": "lead status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -304
+      ],
+      "id": "a4bed0f7-e8ba-416c-a1c4-2dba13f0411e",
+      "name": "Sales"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "support",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "fc77520f-023c-4d14-b9bf-3ad1546ac200",
+      "name": "Support"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "billing",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        80
+      ],
+      "id": "3d774d94-4841-4410-961b-14bbbbad40b5",
+      "name": "Billing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "others",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        272
+      ],
+      "id": "fc880652-2676-4a24-ade7-f59665529989",
+      "name": "Others"
+    },
+    {
+      "parameters": {
+        "content": "### Customer Enquiry Processing System\n1. Webhook (POST): Receives incoming enquiry payload\n2. customer details: Extracts & formats collected customer details\n3. STATUS (IF): Checks if details are complete (true / false)\n• True -> lead status (Switch): Routes by category to Sales, Support, Billing, or Others\n• False -> Incomplete details (needs review): Flags missing/incomplete data for review",
+        "height": 240,
+        "width": 416,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        336,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "71fcbe32-8bac-406a-8c1a-1a7a3643152a",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "customer details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customer details": {
+      "main": [
+        [
+          {
+            "node": "STATUS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STATUS": {
+      "main": [
+        [
+          {
+            "node": "lead status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Incomplete details (needs review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lead status": {
+      "main": [
+        [
+          {
+            "node": "Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Others",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf97cd19-bc5b-4238-afd2-c6d1ade514b4",
+  "meta": {
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "Rpd2K9FZVndLgb0j",
+  "tags": []
+}
