@@ -1,0 +1,38 @@
+[
+  {
+    "customer_name": "David",
+    "email": "david@gmail.com",
+    "category": "Sales",
+    "message": "I need a website for my business",
+    "lead_status": "sales"
+  },
+  {
+    "customer_name": "Sarah",
+    "email": "sarah@gmail.com",
+    "category": "Support",
+    "message": "I am having trouble logging into my account",
+    "lead_status": "support"
+  },
+  {
+    "customer_name": "Michael",
+    "email": "michael@gmail.com",
+    "category": "Billing",
+    "message": "I was charged twice for my subscription",
+    "lead_status": "billing"
+  },
+  {
+    "customer_name": "Grace",
+    "email": "grace@gmail.com",
+    "category": "Marketing",
+    "message": "I want to discuss a marketing partnership",
+    "lead_status": "others"
+  },
+  {
+    "customer_name": "Daniel",
+    "email": "",
+    "category": "Sales",
+    "message": "I need help setting up a business website",
+    "lead_status": "needs review",
+    "review_reason": "Incomplete customer information"
+  }
+]
