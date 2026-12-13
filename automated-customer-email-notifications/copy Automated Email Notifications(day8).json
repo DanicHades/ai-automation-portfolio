@@ -1,0 +1,804 @@
+{
+  "name": "copy Automated Email Notifications(day8)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "automated-email",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        176
+      ],
+      "id": "0e71d2a9-e8d8-47da-8b93-7b7dec42ee26",
+      "name": "Webhook",
+      "webhookId": "a48e5ec4-3aad-4605-99f7-19cb36f86c65"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f511b87f-e2d4-4df3-bce2-ccd7ca6533e2",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "fb326861-8646-461b-8180-e11bf5bd6993",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "aefc4a94-56e7-4e6c-ac29-93fbe762206a",
+              "name": "category",
+              "value": "={{ $json.body.category }}",
+              "type": "string"
+            },
+            {
+              "id": "2d3de0e3-1dda-472f-9df2-c49b3e95b1a6",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        176
+      ],
+      "id": "4b426435-162f-4e04-ba50-69ecc19fc1fd",
+      "name": "customer details"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f00b4ce1-3190-4596-8c19-64484483cc22",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b9a742c6-3ff7-475f-bba3-3ebbe89a31d9",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a7469d87-5d32-4049-9de7-564e299cb86a",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "73995769-1f87-443f-876e-c75e363d2e27",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        176
+      ],
+      "id": "6084286f-ca58-435e-a8f6-ef2c79943626",
+      "name": "STATUS"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58f14b12-712a-4c3c-8da0-ad3b72b9d60b",
+              "name": "lead_status",
+              "value": "needs review",
+              "type": "string"
+            },
+            {
+              "id": "17c22e37-0349-433a-9b73-79f66ea891ed",
+              "name": "review_reason",
+              "value": "Incomplete customer information",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        464
+      ],
+      "id": "7bc0c66e-c95a-4990-be2a-0d7462d04921",
+      "name": "Incomplete details (needs review)"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ee5f1032-ba0c-496c-b5e2-f8e037d324aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SALES"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0b552a3c-ef62-405e-9050-9e4138a858ae",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SUPPORT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "eba4a21b-5a39-4936-bd1b-5d1bf58f6010",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BILLING"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "9eae69e6-ac28-4926-ba93-fa6d3a747d36",
+      "name": "lead status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -304
+      ],
+      "id": "640e0ed1-a261-4cea-873e-61d7312e01bf",
+      "name": "Sales"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "support",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "2be1d771-ee6c-45da-acb5-50b543b86faa",
+      "name": "Support"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "billing",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        80
+      ],
+      "id": "73a82a83-49de-4d70-b8f1-d91300d48656",
+      "name": "Billing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "others",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        272
+      ],
+      "id": "77a1e2c8-834e-4d4b-adbb-b98b9cf2319a",
+      "name": "Others"
+    },
+    {
+      "parameters": {
+        "content": "### Automated Email Notifications (Day 8)\n• Batch Input: PowerShell loops test enquiries -> POST Webhook\n1. Webhook (POST): Receives incoming enquiry payload\n2. customer details: Extracts & formats collected customer details\n3. STATUS (IF): Checks if details are complete (true / false)\n  • True -> lead status (Switch): Routes to Sales, Support, Billing, or Others -> Log Complete Enquiry to Sheet -> Send Complete Enquiry Email\n  • False -> Incomplete details (needs review): Flags missing/incomplete data -> Log Incomplete Enquiry to Sheet -> Send Incomplete Review Email",
+        "height": 288,
+        "width": 512,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        144,
+        -256
+      ],
+      "typeVersion": 1,
+      "id": "5d973127-7719-4c91-be86-1904e3d2e518",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g",
+          "mode": "list",
+          "cachedResultName": "Customer_Enquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "category": "={{ $json.category }}",
+            "message": "={{ $json.message }}",
+            "lead_status": "={{ $json.lead_status }}"
+          },
+          "matchingColumns": [
+            "customer_name"
+          ],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_status",
+              "displayName": "lead_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        -32
+      ],
+      "id": "9d9205fd-8b28-4097-b3e1-e92988490d91",
+      "name": "Log Complete Enquiry to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g",
+          "mode": "list",
+          "cachedResultName": "Customer_Enquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $('customer details').item.json.customer_name }}",
+            "email": "={{ $('customer details').item.json.email }}",
+            "category": "={{ $('customer details').item.json.category }}",
+            "message": "={{ $('customer details').item.json.message }}",
+            "lead_status": "={{ $json.lead_status }}"
+          },
+          "matchingColumns": [
+            "customer_name"
+          ],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_status",
+              "displayName": "lead_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        896,
+        464
+      ],
+      "id": "67587bc7-3328-438c-a12d-e85cafc716da",
+      "name": "Log Incomplete Enquiry to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "New Customer Enquiry Received",
+        "message": "=<h2>New Customer Enquiry</h2>  <p><strong>Customer Name:</strong> {{ $json.customer_name }}</p>  <p><strong>Email:</strong> {{ $json.email }}</p>  <p><strong>Category:</strong> {{ $json.category }}</p>  <p><strong>Message:</strong> {{ $json.message }}</p>  <p><strong>Lead Status:</strong> {{ $json.lead_status }}</p>  <hr>  <p>This notification was generated automatically by your customer enquiry system.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1344,
+        -32
+      ],
+      "id": "6a48002b-b031-4e0d-9ba7-e8c124a24a80",
+      "name": "Send Complete Enquiry Email",
+      "webhookId": "8da54af3-81ce-4c1d-b611-e47b84c48c71",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "Incomplete Customer Enquiry",
+        "message": "=<h2>Incomplete Customer Enquiry</h2>\n\n<p>A customer submitted an enquiry with missing information.</p>\n\n<p><strong>Name:</strong> {{ $json.customer_name }}</p>\n\n<p><strong>Email:</strong> {{ $json.email }}</p>\n\n<p><strong>Category:</strong> {{ $json.category }}</p>\n\n<p><strong>Message:</strong> {{ $json.message }}</p>\n\n<p><strong>Status:</strong> Needs Review</p>\n\n<p>Please review this enquiry and follow up where possible.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        464
+      ],
+      "id": "4ffac426-b95e-4c2f-952b-48036ea07b24",
+      "name": "Send Incomplete Review Email",
+      "webhookId": "6cbb60a4-27d0-4411-86b9-7383f7009534",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "user-agent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; en-US) WindowsPowerShell/5.1.22621.6133",
+            "content-type": "application/json",
+            "host": "localhost:5678",
+            "content-length": "149",
+            "connection": "Keep-Alive"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "email": "david@gmail.com",
+            "message": "I need a website for my business",
+            "category": "Sales",
+            "customer_name": "David"
+          },
+          "webhookUrl": "http://localhost:5678/webhook-test/automated-email",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "customer details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customer details": {
+      "main": [
+        [
+          {
+            "node": "STATUS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STATUS": {
+      "main": [
+        [
+          {
+            "node": "lead status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Incomplete details (needs review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lead status": {
+      "main": [
+        [
+          {
+            "node": "Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Others",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales": {
+      "main": [
+        [
+          {
+            "node": "Log Complete Enquiry to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support": {
+      "main": [
+        [
+          {
+            "node": "Log Complete Enquiry to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing": {
+      "main": [
+        [
+          {
+            "node": "Log Complete Enquiry to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Others": {
+      "main": [
+        [
+          {
+            "node": "Log Complete Enquiry to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incomplete details (needs review)": {
+      "main": [
+        [
+          {
+            "node": "Log Incomplete Enquiry to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Complete Enquiry to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Complete Enquiry Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Incomplete Enquiry to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Incomplete Review Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ba079775-2790-437b-a3f5-a352bb9a95ea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "FcsLctXmpNw8UwoZ",
+  "tags": []
+}
