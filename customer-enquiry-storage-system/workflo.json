@@ -1,0 +1,601 @@
+{
+  "name": "copy Customer Enquiry Storage System(day7)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer_processing",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        176
+      ],
+      "id": "f49df61c-5cf3-4137-8cea-2afbb7d7a192",
+      "name": "Webhook",
+      "webhookId": "a4269cca-897c-46fd-9bfc-d9da511498c5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f511b87f-e2d4-4df3-bce2-ccd7ca6533e2",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "fb326861-8646-461b-8180-e11bf5bd6993",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "aefc4a94-56e7-4e6c-ac29-93fbe762206a",
+              "name": "category",
+              "value": "={{ $json.body.category }}",
+              "type": "string"
+            },
+            {
+              "id": "2d3de0e3-1dda-472f-9df2-c49b3e95b1a6",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        176
+      ],
+      "id": "5bb7a4c8-44f1-42e9-8dbe-d6da607022bc",
+      "name": "customer details"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f00b4ce1-3190-4596-8c19-64484483cc22",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b9a742c6-3ff7-475f-bba3-3ebbe89a31d9",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a7469d87-5d32-4049-9de7-564e299cb86a",
+              "leftValue": "={{ $json.category }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "73995769-1f87-443f-876e-c75e363d2e27",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        176
+      ],
+      "id": "4014c795-3cd8-40d6-95c5-fb93e61c9097",
+      "name": "STATUS"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58f14b12-712a-4c3c-8da0-ad3b72b9d60b",
+              "name": "lead_status",
+              "value": "needs review",
+              "type": "string"
+            },
+            {
+              "id": "17c22e37-0349-433a-9b73-79f66ea891ed",
+              "name": "review_reason",
+              "value": "Incomplete customer information",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        464
+      ],
+      "id": "5e34f14e-b762-44fd-8f24-34af1dd655db",
+      "name": "Incomplete details (needs review)"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Sales",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ee5f1032-ba0c-496c-b5e2-f8e037d324aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SALES"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0b552a3c-ef62-405e-9050-9e4138a858ae",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SUPPORT"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "eba4a21b-5a39-4936-bd1b-5d1bf58f6010",
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Billing",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BILLING"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "95591f20-0a5a-4e0a-99d6-65fab8c9bebf",
+      "name": "lead status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "sales",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -304
+      ],
+      "id": "f8425558-e6f1-42b6-930d-3d0d1ea7c02f",
+      "name": "Sales"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "support",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -112
+      ],
+      "id": "9037a82a-b070-4a52-9276-265db00e574f",
+      "name": "Support"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "billing",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        80
+      ],
+      "id": "d5d8c019-2fbf-40e2-afee-42a903b11884",
+      "name": "Billing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de79f385-ff6d-46bd-9be1-edfd131c11ff",
+              "name": "lead_status",
+              "value": "others",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        272
+      ],
+      "id": "eb552ff3-c3d5-4590-a7bc-f95f44161d96",
+      "name": "Others"
+    },
+    {
+      "parameters": {
+        "content": "### Customer Enquiry Storage System (Batch + Sheets)\n• Batch Input: PowerShell loops test enquiries -> POST Webhook\n1. Webhook (POST): Receives incoming enquiry payload\n2. customer details: Extracts & formats collected customer details\n3. STATUS (IF): Checks if details are complete (true / false)\n  • True -> lead status (Switch): Routes to Sales, Support, Billing, or Others\n  • False -> Incomplete details (needs review): Flags missing/incomplete data\n4. Append or update row in sheet: Writes processed rows to Google Sheets",
+        "height": 288,
+        "width": 416,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        160,
+        -272
+      ],
+      "typeVersion": 1,
+      "id": "35aa9a9f-1a7d-4804-9da6-3afd5c6eb06d",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g",
+          "mode": "list",
+          "cachedResultName": "Customer_Enquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hqr7FRaU-OId0xCJJ9zOIDiRxXNUoHQ6dyhFZZ3pW9g/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "category": "={{ $json.category }}",
+            "message": "={{ $json.message }}",
+            "lead_status": "={{ $json.lead_status }}"
+          },
+          "matchingColumns": [
+            "customer_name"
+          ],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_status",
+              "displayName": "lead_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        80
+      ],
+      "id": "0ee76f1a-8e94-42c8-beb9-dc4382757d63",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "customer details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "customer details": {
+      "main": [
+        [
+          {
+            "node": "STATUS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "STATUS": {
+      "main": [
+        [
+          {
+            "node": "lead status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Incomplete details (needs review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lead status": {
+      "main": [
+        [
+          {
+            "node": "Sales",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Support",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Billing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Others",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Billing": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Others": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Incomplete details (needs review)": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f006fcb9-a92d-42fd-8f14-f9280dc26015",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "vTnDqfOjYfHVxjKO",
+  "tags": []
+}
