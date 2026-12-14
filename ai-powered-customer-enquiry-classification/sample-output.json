@@ -1,0 +1,52 @@
+[
+  {
+    "customer_name": "David",
+    "email": "david@gmail.com",
+    "message": "I need a website for my business. How much will it cost?",
+    "category": "Sales",
+    "intent": "Ask about the cost of creating a website",
+    "priority": "Medium",
+    "sentiment": "Neutral",
+    "recommended_action": "Respond with website pricing options and services offered."
+  },
+  {
+    "customer_name": "Sarah",
+    "email": "sarah@gmail.com",
+    "message": "I cannot log into my account despite resetting my password.",
+    "category": "Support",
+    "intent": "Account access issue",
+    "priority": "High",
+    "sentiment": "Neutral",
+    "recommended_action": "Assess and resolve account access issue immediately"
+  },
+  {
+    "customer_name": "Michael",
+    "email": "michael@gmail.com",
+    "message": "I've been charged twice for my subscription.",
+    "category": "Billing",
+    "intent": "Report duplicate charges",
+    "priority": "High",
+    "sentiment": "Negative",
+    "recommended_action": "Investigate and resolve the duplicate charges, provide a refund if necessary"
+  },
+  {
+    "customer_name": "Grace",
+    "email": "grace@gmail.com",
+    "message": "I want to discuss a marketing partnership.",
+    "category": "Others",
+    "intent": "Discuss marketing partnership",
+    "priority": "Medium",
+    "sentiment": "Neutral",
+    "recommended_action": "Forward to a marketing or business development team for consideration of a partnership opportunity."
+  },
+  {
+    "customer_name": "Daniel",
+    "email": "daniel@gmail.com",
+    "message": "Your customer service is excellent. Thank you!",
+    "category": "Others",
+    "intent": "Compliment for customer service",
+    "priority": "Low",
+    "sentiment": "Positive",
+    "recommended_action": "Send a positive acknowledgment and consider adding a follow-up in a week to ensure the service remains satisfactory."
+  }
+]
