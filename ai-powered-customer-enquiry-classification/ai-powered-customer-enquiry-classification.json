@@ -1,0 +1,171 @@
+{
+  "name": "ai-powered-customer-enquiry-classification",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -448
+      ],
+      "id": "9c8d64b8-9ba3-4c20-bc79-904cbdcf4e2d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an intelligent customer enquiry classification assistant.\n\nYour job is to analyse customer messages and classify them.\nanalyse each incoming customer message separately.\n\nCustomer message:\n\n{{ $json.message }}\n\nIdentify the following:\n\n1. Category: Sales, Support, Billing or Others.\n2. Intent: The main reason for the enquiry.\n3. Priority: High, Medium or Low.\n4. Sentiment: Positive, Neutral or Negative.\n5. Recommended action: What the business should do next.\n\nReturn your response in valid JSON only.\nCATEGORY CLASSIFICATION RULES:\n\n1. Sales:\n   Questions about purchasing services, pricing,\n   quotations, products or new business enquiries and related ones\n\n2. Support:\n   Technical problems, account access,\n   troubleshooting and customer assistance.\n\n3. Billing:\n   Payments, subscriptions, invoices,\n   refunds and duplicate charges.\n\n4. Others:\n   General feedback, partnerships,\n   compliments and enquiries that do not\n   fit the other categories.\n\nUse this exact structure:\n\n{\n  \"category\": \"\",\n  \"intent\": \"\",\n  \"priority\": \"\",\n  \"sentiment\": \"\",\n  \"recommended_action\": \"\"\n}\n\nDo not include explanations outside the JSON.\nDo not invent information that is not present in the customer message.",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        448,
+        -320
+      ],
+      "id": "490d3b3e-4695-408c-87bd-58dccaa9c81e",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -96
+      ],
+      "id": "bf12bdd6-a4e5-4eb1-8f76-49f81e3ff01a",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "55mJNaNGiYegeTF2",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const customers = [\n  {\n    customer_name: \"David\",\n    email: \"david@gmail.com\",\n    message: \"I need a website for my business. How much will it cost?\"\n  },\n  {\n    customer_name: \"Sarah\",\n    email: \"sarah@gmail.com\",\n    message: \"I cannot log into my account despite resetting my password.\"\n  },\n  {\n    customer_name: \"Michael\",\n    email: \"michael@gmail.com\",\n    message: \"I've been charged twice for my subscription.\"\n  },\n  {\n    customer_name: \"Grace\",\n    email: \"grace@gmail.com\",\n    message: \"I want to discuss a marketing partnership.\"\n  },\n  {\n    customer_name: \"Daniel\",\n    email: \"daniel@gmail.com\",\n    message: \"Your customer service is excellent. Thank you!\"\n  }\n];\n\nreturn customers.map(customer => ({\n  json: customer\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -448
+      ],
+      "id": "e1f86b0e-0d12-45d1-a08d-576965d104d3",
+      "name": "Prepare Enquiry Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const result = JSON.parse(item.json.text);\n\n  return {\n    json: result\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        -320
+      ],
+      "id": "f0300071-7261-46b6-8123-a26928770426",
+      "name": "Parse AI Classification JSON"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1024,
+        -448
+      ],
+      "id": "7d084f57-e403-493f-af38-de9b7f81f83f",
+      "name": "Merge Enquiry & AI Output"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Prepare Enquiry Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Classification JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Enquiry Items": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Enquiry & AI Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Classification JSON": {
+      "main": [
+        [
+          {
+            "node": "Merge Enquiry & AI Output",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cabb3667-b3e1-4601-9302-b556e1246fd2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "WR8wA4F2jpnZlBis",
+  "tags": []
+}
