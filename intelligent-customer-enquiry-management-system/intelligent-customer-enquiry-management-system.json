@@ -1,0 +1,782 @@
+{
+  "name": "intelligent-customer-enquiry-management-system",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intelligent-customer-enquiry",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -192,
+        -64
+      ],
+      "id": "743cf82e-0295-49bb-a031-786c1aeadf91",
+      "name": "Webhook",
+      "webhookId": "8d429dda-1c4f-469d-94d0-6909371a3256"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "332f92fa-f1d4-4c47-b9ec-1fb6235d310a",
+              "name": "=customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "22e1159c-e898-4394-9469-3d0f0d0077cc",
+              "name": "=email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "c8272eeb-7b95-4c40-8a7c-1cbdfddb32ca",
+              "name": "=message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        32,
+        -64
+      ],
+      "id": "f94d82b8-931a-468c-967f-60a7baa9b373",
+      "name": "extract customer details"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "0becaf12-7147-486b-b7c9-9db037c742f3",
+              "leftValue": "={{ $json.customer_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "63615731-81cb-4562-88bd-c8bfe9bd70ab",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "da195ed0-8962-4573-89cf-7668b0cd4615",
+              "leftValue": "={{ $json.message }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        256,
+        -64
+      ],
+      "id": "f4315879-8890-4f8e-b78d-81c4b7dedb07",
+      "name": "validate customer information"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an AI assistant working for a business.\n\nAnalyze the customer enquiry below and classify it.\n\nCUSTOMER NAME:\n{{ $json.customer_name }}\n\nCUSTOMER EMAIL:\n{{ $json.email }}\n\nCUSTOMER MESSAGE:\n{{ $json.message }}\n\nReturn ONLY a valid JSON object with these exact fields:\n\n{\n  \"category\": \"\",\n  \"intent\": \"\",\n  \"priority\": \"\",\n  \"sentiment\": \"\",\n  \"recommended_action\": \"\"\n}\n\nCLASSIFICATION RULES:\n\nCATEGORY:\n- Sales: Questions about pricing, products, services, purchases or quotations.\n- Support: Technical problems, login issues or assistance using a service.\n- Billing: Payments, invoices, refunds, subscriptions or incorrect charges.\n- Others: Feedback, partnerships, marketing or unrelated enquiries.\n\nPRIORITY:\n- High: Urgent problems, financial issues or serious customer complaints.\n- Medium: Normal requests requiring attention.\n- Low: General feedback or non-urgent enquiries.\n\nSENTIMENT:\n- Positive\n- Neutral\n- Negative\n\nIMPORTANT:\n- Do not invent customer information.\n- All five fields must be completed.\n- Use only the allowed category, priority and sentiment values.\n- Return JSON only. No markdown or explanations.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        480,
+        -320
+      ],
+      "id": "8c822984-f8bf-45f4-b478-9be460249bd7",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -80
+      ],
+      "id": "44736aae-33e6-4aff-a44b-ba42920b0298",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "55mJNaNGiYegeTF2",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map(item => {\n  const raw = item.json.text;\n\n  if (!raw) {\n    throw new Error(\"AI returned an empty response\");\n  }\n\n  const cleaned = raw\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  let result;\n\n  try {\n    result = JSON.parse(cleaned);\n  } catch (error) {\n    throw new Error(\"AI returned invalid JSON\");\n  }\n\n  const categories = [\"Sales\", \"Support\", \"Billing\", \"Others\"];\n  const priorities = [\"High\", \"Medium\", \"Low\"];\n  const sentiments = [\"Positive\", \"Neutral\", \"Negative\"];\n\n  if (!categories.includes(result.category)) {\n    throw new Error(\"Invalid AI category\");\n  }\n\n  if (!priorities.includes(result.priority)) {\n    throw new Error(\"Invalid AI priority\");\n  }\n\n  if (!sentiments.includes(result.sentiment)) {\n    throw new Error(\"Invalid AI sentiment\");\n  }\n\n  if (!result.intent || !result.recommended_action) {\n    throw new Error(\"AI classification is incomplete\");\n  }\n\n  return {\n    json: result\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        -208
+      ],
+      "id": "63d07024-157b-4c9c-b3a3-14e9c8e96e8f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1056,
+        -336
+      ],
+      "id": "963f16ba-696b-4ffd-a34b-d9e99f69ef82",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7624629f-fd44-4ad5-95bd-c9b6eaec010a",
+              "name": "category",
+              "value": "needs review",
+              "type": "string"
+            },
+            {
+              "id": "a6680e21-ac58-44fb-86c4-1e5546e513c5",
+              "name": "intent",
+              "value": "not classified",
+              "type": "string"
+            },
+            {
+              "id": "505c22ef-2fe6-48da-9213-3bd36296bd5f",
+              "name": "priority",
+              "value": "not assessed",
+              "type": "string"
+            },
+            {
+              "id": "07d50bf3-7ebc-4d58-bceb-2cac8dcbe60b",
+              "name": "sentiment",
+              "value": "not assessed",
+              "type": "string"
+            },
+            {
+              "id": "85fc1c8c-ccc5-4af8-b90e-a9e0f9e7e5f9",
+              "name": "recommended action",
+              "value": "request missing customer information",
+              "type": "string"
+            },
+            {
+              "id": "125dae0b-ad7d-4e6e-a241-b4ba85d05d26",
+              "name": "processing status",
+              "value": "needs review",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        544,
+        80
+      ],
+      "id": "515793de-4454-48bb-9765-9eaaeb1f4e99",
+      "name": "prepare incomplete enquiry"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b79d06c8-f4bd-4ecb-bb8c-a27c8ba79aad",
+              "name": "processing status",
+              "value": "classified",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1280,
+        -336
+      ],
+      "id": "7ff9c3db-bb92-4938-955d-1071259ae9ac",
+      "name": "prepare classified enquiry"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ",
+          "mode": "list",
+          "cachedResultName": "Intelligent Customer Enquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "message": "={{ $json.message }}",
+            "category": "={{ $json.category }}",
+            "priority": "={{ $json.priority }}",
+            "intent": "={{ $json.intent }}",
+            "processing status": "={{ $json['processing status'] }}",
+            "sentiment": "={{ $json.sentiment }}",
+            "recommended action": "={{ $json.recommended_action }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer name",
+              "displayName": "customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommended action",
+              "displayName": "recommended action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processing status",
+              "displayName": "processing status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1504,
+        -432
+      ],
+      "id": "b11dbdc6-7d6b-42ec-8fd5-bd6e26afe30b",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ",
+          "mode": "list",
+          "cachedResultName": "Intelligent Customer Enquiries",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mE2QmJgbEq7OdT8i3xdcw4pRtIag6Zs5w0738awI3vQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "message": "={{ $json.message }}",
+            "category": "={{ $json.category }}",
+            "intent": "={{ $json.intent }}",
+            "priority": "={{ $json.priority }}",
+            "recommended action": "={{ $json['recommended action'] }}",
+            "processing status": "={{ $json['processing status'] }}",
+            "sentiment": "={{ $json.sentiment }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer name",
+              "displayName": "customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "intent",
+              "displayName": "intent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommended action",
+              "displayName": "recommended action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processing status",
+              "displayName": "processing status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        80
+      ],
+      "id": "e59d3e18-46ff-4002-8e75-bfa06fd79eff",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5ddf8722-d689-43b0-a077-261a6b9f2d8b",
+              "leftValue": "={{ $json.priority }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1504,
+        -240
+      ],
+      "id": "37a7716b-5f0e-455a-95c0-acdcf10965e7",
+      "name": "Determine priority"
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "🚨 URGENT: High-Priority Customer Enquiry",
+        "message": "=<h2>🚨 Urgent Customer Enquiry</h2>  <p>A high-priority enquiry requires attention.</p>  <p><strong>Customer:</strong> {{ $json.customer_name }}</p> <p><strong>Email:</strong> {{ $json.email }}</p> <p><strong>Message:</strong> {{ $json.message }}</p>  <hr>  <h3>AI Classification</h3>  <p><strong>Category:</strong> {{ $json.category }}</p> <p><strong>Intent:</strong> {{ $json.intent }}</p> <p><strong>Priority:</strong> {{ $json.priority }}</p> <p><strong>Sentiment:</strong> {{ $json.sentiment }}</p>  <p><strong>Recommended Action:</strong> {{ $json.recommended_action }}</p>  <p>Please review this enquiry as soon as possible.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1728,
+        -336
+      ],
+      "id": "04f2d6cc-97a9-4656-9ff6-6268287b5082",
+      "name": "Send Urgent Enquiry Alert",
+      "webhookId": "3ccbba06-ab3e-4205-94a4-a263d1ef2e80",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "New Customer Enquiry Received",
+        "message": "=<h2>New Customer Enquiry</h2>\n\n<p><strong>Customer:</strong> {{ $json.customer_name }}</p>\n<p><strong>Email:</strong> {{ $json.email }}</p>\n<p><strong>Message:</strong> {{ $json.message }}</p>\n\n<hr>\n\n<h3>AI Classification</h3>\n\n<p><strong>Category:</strong> {{ $json.category }}</p>\n<p><strong>Intent:</strong> {{ $json.intent }}</p>\n<p><strong>Priority:</strong> {{ $json.priority }}</p>\n<p><strong>Sentiment:</strong> {{ $json.sentiment }}</p>\n\n<p><strong>Recommended Action:</strong> {{ $json.recommended_action }}</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1728,
+        -144
+      ],
+      "id": "7cdb5b35-9beb-463a-b81c-a0f631a924d6",
+      "name": "Send Standard Enquiry Notification",
+      "webhookId": "e6115921-a065-4359-b3fb-9759011a49a8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "⚠️ Incomplete Customer Enquiry - Review Required",
+        "message": "=<h2>Incomplete Customer Enquiry</h2>  <p>A customer submitted an enquiry with missing information.</p>  <p><strong>Customer:</strong> {{ $json.customer_name }}</p> <p><strong>Email:</strong> {{ $json.email }}</p> <p><strong>Message:</strong> {{ $json.message }}</p>  <p><strong>Status:</strong> Needs Review</p>  <p>Please review the record and obtain the missing information if possible.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        272
+      ],
+      "id": "1c6cd4ae-0900-4089-8619-a4b839bf8946",
+      "name": "Send incomplete customer enquiry notification",
+      "webhookId": "993d5d8e-9510-4dc2-bb56-8e05ca2a22d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "extract customer details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract customer details": {
+      "main": [
+        [
+          {
+            "node": "validate customer information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "validate customer information": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "prepare incomplete enquiry",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send incomplete customer enquiry notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "prepare incomplete enquiry": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "prepare classified enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "prepare classified enquiry": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Determine priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Determine priority": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Enquiry Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Standard Enquiry Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "8HPsQtJucwh5mVCg",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "9c9ced2d-e3fe-4b7b-ae9b-21d0cc45be56",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "DlSW8X8X5RCoSHkk",
+  "tags": []
+}
