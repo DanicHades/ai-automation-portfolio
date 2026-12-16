@@ -1,0 +1,13 @@
+[
+  {
+    "customer name": "Michael",
+    "email": "michael@gmail.com",
+    "message": "I have been charged twice. I need an urgent refund.",
+    "category": "Billing",
+    "priority": "High",
+    "intent": "Request for refund due to incorrect charges",
+    "processing status": "classified",
+    "sentiment": "Negative",
+    "recommended action": "Investigate the issue and process the refund as soon as possible."
+  }
+]
