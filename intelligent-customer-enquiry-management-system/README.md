@@ -93,8 +93,8 @@ The system was tested with multiple customer enquiry scenarios:
 | David | Sales | Standard notification |
 | Sarah | Support | Standard notification |
 | Michael | Billing | Urgent notification |
-| Grace | Partnership | Standard notification |
-| Daniel | Incomplete submission | Review notification |
+| Grace | Others | Standard notification |
+| Daniel | Needs Review | Review notification |
 
 Batch submission was also tested using PowerShell to submit multiple webhook requests.
 
