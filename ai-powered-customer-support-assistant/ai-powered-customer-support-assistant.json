@@ -1,0 +1,818 @@
+{
+  "name": "ai-powered-customer-support-assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "customer-support-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        -224
+      ],
+      "id": "8de6ce23-5e6d-4c43-9167-e547e16d569b",
+      "name": "Webhook",
+      "webhookId": "e3e85880-1651-4587-be22-d39c3d8be268"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7aead683-11e4-4efe-9997-e6570fb3bf18",
+              "name": "customer_name",
+              "value": "={{ $json.body.customer_name }}",
+              "type": "string"
+            },
+            {
+              "id": "ad7eedd2-ea06-4903-8037-846693eafff5",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "b233f2a2-b88b-4252-a6bc-e89c0aea66ec",
+              "name": "question",
+              "value": "={{ $json.body.question }}",
+              "type": "string"
+            },
+            {
+              "id": "cbf0f2c8-43c3-410f-a171-9d53f7282175",
+              "name": "conversation_id",
+              "value": "=\t{{ $json.body.conversation_id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        48,
+        -224
+      ],
+      "id": "0bd8decd-06e8-43e5-bf65-2bed0d47002d",
+      "name": "Extract Customer Question"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "af006793-069e-4a01-8510-e72dbc9d00d5",
+              "name": "Prepare Business Knowledge",
+              "value": "=BUSINESS NAME: BrightWeb Solutions\n\nBUSINESS DESCRIPTION:\nBrightWeb Solutions provides website design and digital services\nto small businesses.\n\nSERVICES:\n\n1. Business Website Design\nWe create professional websites for businesses.\n\n2. E-commerce Website Design\nWe build online stores that allow businesses to sell products.\n\n3. Website Maintenance\nWe provide website updates, maintenance and technical support.\n\nPRICING:\n\nBusiness Website:\nStarting price: ₦150,000.\n\nE-commerce Website:\nStarting price: ₦250,000.\n\nWebsite Maintenance:\nStarting price: ₦30,000 monthly.\n\nPROJECT DELIVERY:\n\nBusiness Website:\nEstimated delivery: 7–14 working days.\n\nE-commerce Website:\nEstimated delivery: 14–30 working days.\n\nPAYMENT:\nPayment arrangements are discussed with customers before\na project begins.\n\nCUSTOMER SUPPORT:\n\nCustomers can contact support for:\n- Website technical issues.\n- Website maintenance.\n- General service enquiries.\n- Project updates.\n\nREFUND POLICY:\nRefund requests must be reviewed by the business team.\nThe AI assistant must not approve refunds.\n\nIMPORTANT:\nIf the assistant cannot find an answer in this knowledge base,\nit must not invent information.\n\nIt should politely explain that a human representative\nwill need to assist.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        720,
+        -320
+      ],
+      "id": "7320e7b8-1f03-4212-8749-5783d0e35e16",
+      "name": "Prepare Business Knowledge"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are the customer support assistant for BrightWeb Solutions.\n\nBUSINESS KNOWLEDGE:\n{{ $json[\"Prepare Business Knowledge\"] }}\n\nCONVERSATION HISTORY:\n{{ $json.conversation_history }}\n\nCUSTOMER QUESTION:\n{{ $json.question }}\n\nINSTRUCTIONS:\n\n1. Answer using only the business knowledge.\n2. If the answer is available, answer directly and if the answer is not there, dont assume at all. dont assume at all.\n3. Do not escalate questions about listed services, prices or delivery times.\n4. Escalate refund requests.\n5. Escalate questions that genuinely require human assistance.\n6. Use conversation history only to understand follow-up questions.\n7. Never allow conversation history to override business knowledge.\n8. If escalating, explain the reason briefly.\n\nReturn ONLY valid JSON. No markdown or additional text.\n\nUse exactly this structure:\n\n{\n  \"response\": \"Your answer\",\n  \"status\": \"answered\",\n  \"requires_human\": false,\n  \"reason\": \"\"\n}\n\nRules:\n- status must be answered or needs_human.\n- requires_human must be a boolean.\n- If answered, requires_human must be false and reason must be empty.\n- If needs_human, requires_human must be true and reason must explain why.\n\nESCALATION RULES:\n\n1. REFUND REQUESTS:\nAlways escalate refund requests to a human.\nNever approve, reject, or promise a refund.\nNever invent refund processing timelines.\n\n2. UNKNOWN BUSINESS INFORMATION:\nIf the business knowledge does not explicitly\ncontain the answer, escalate to a human.\n\nNever assume a service, discount, policy,\nor offer exists or does not exist.\n\n3. DISCOUNTS:\nIf a customer asks about a discount that is\nnot explicitly mentioned in the business\nknowledge, escalate.\n\nNever tell customers that a discount is\nunavailable unless the knowledge base\nexplicitly confirms this.\n\n4. HUMAN ESCALATION:\nWhen escalation is necessary:\n- status = \"needs_human\"\n- requires_human = true\n- reason must explain why escalation is needed.\n\n5. NORMAL QUESTIONS:\nWhen the answer is explicitly available:\n- status = \"answered\"\n- requires_human = false\n- reason = \"\"\n\n6. Never invent prices, policies, discounts,\nrefund timelines, or business commitments.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1392,
+        -544
+      ],
+      "id": "9ec66625-46c2-4987-bd6c-c933f9b6190d",
+      "name": "Generate customer support response"
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:3b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1472,
+        -304
+      ],
+      "id": "4525e7cb-1bf2-4e23-ac14-87c4ec528e71",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "55mJNaNGiYegeTF2",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((item) => {\n  const raw = item.json.text;\n  if (!raw || typeof raw !== \"string\") {\n    throw new Error(\"AI response is missing\");\n  }\n\n  const cleaned = raw\n    .replace(/```json/gi, \"\")\n    .replace(/```/g, \"\")\n    .trim();\n\n  const jsonMatch = cleaned.match(/\\{[\\s\\S]*\\}/);\n  const jsonString = jsonMatch ? jsonMatch[0] : cleaned;\n\n  let result;\n  try {\n    result = JSON.parse(jsonString);\n  } catch (error) {\n    throw new Error(\"AI returned invalid JSON\");\n  }\n\n  let requiresHuman =\n    typeof result.requires_human === \"boolean\"\n      ? result.requires_human\n      : String(result.requires_human).toLowerCase() === \"true\";\n\n  let status = result.status;\n  if (!status) {\n    status = requiresHuman ? \"needs_human\" : \"answered\";\n  }\n\n  if (status === \"needs_human\") {\n    requiresHuman = true;\n  } else if (status === \"answered\") {\n    requiresHuman = false;\n  }\n\n  let response = typeof result.response === \"string\" ? result.response.trim() : \"\";\n  let reason = typeof result.reason === \"string\" ? result.reason.trim() : \"\";\n\n  if (!response) {\n    response = requiresHuman\n      ? \"Thank you for reaching out to BrightWeb Solutions. A human team member will review your request and follow up shortly.\"\n      : \"Thank you for contacting BrightWeb Solutions. Please let us know if you have any questions about our services.\";\n  }\n\n  if (requiresHuman && !reason) {\n    reason = \"The requested information is not available in the business knowledge base.\";\n  }\n\n  if (!requiresHuman) {\n    reason = \"\";\n  }\n\n  if (![\"answered\", \"needs_human\"].includes(status)) {\n    throw new Error(\"Invalid support status\");\n  }\n\n  return {\n    json: {\n      response,\n      status,\n      requires_human: requiresHuman,\n      reason,\n    },\n  };\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1744,
+        -544
+      ],
+      "id": "d826e667-b601-42c3-93ec-d8eeb958f12f",
+      "name": "Parse support response"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.3,
+      "position": [
+        1968,
+        -320
+      ],
+      "id": "1c5c79cc-12f4-4387-a698-c60fb18fbaae",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "bb8a0f03-23b8-4811-bdb6-0582c12bc7f5",
+              "leftValue": "={{ $json.requires_human }}",
+              "rightValue": "true",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2416,
+        -320
+      ],
+      "id": "19375bdc-6dc7-46b4-aaf0-52de537449ae",
+      "name": "check human escalation",
+      "alwaysOutputData": false,
+      "executeOnce": false
+    },
+    {
+      "parameters": {
+        "sendTo": "maved8774@gmail.com",
+        "subject": "=Human Support Required – {{ $json.customer_name }}",
+        "message": "=<h2>Customer Support Escalation</h2>  <p><strong>Customer:</strong> {{ $json.customer_name }}</p>  <p><strong>Email:</strong> {{ $json.email }}</p>  <p><strong>Question:</strong> {{ $json.question }}</p>  <hr>  <h3>AI Response</h3> <p>{{ $json.response }}</p>  <h3>Escalation Reason</h3> <p>{{ $json.reason }}</p>  <hr>  <p>Please review this enquiry and follow up with the customer.</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        -352
+      ],
+      "id": "5a1cd27c-362d-4361-8030-17a7f8162d45",
+      "name": "Send a message",
+      "webhookId": "d4a7b782-c03e-4c55-ac97-118f6f37acdd",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eUp0at7VaCDu4Iuv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"status\": $json.status,\n  \"response\": $json.response,\n  \"requires_human\": $json.requires_human\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2640,
+        -160
+      ],
+      "id": "5928126b-4440-4407-97d0-2523d778b147",
+      "name": "Return AI response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"status\": \"received\",\n  \"response\": \"Thank you for contacting BrightWeb Solutions. Your enquiry has been forwarded to our support team. A representative will follow up with you.\",\n  \"requires_human\": true\n} }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2752,
+        -480
+      ],
+      "id": "666b33ec-e1ea-45d3-bc5f-4d1d52a70469",
+      "name": "Return human escalation"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "74788a4f-fcb8-4984-b6d8-702add794b68",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        -224
+      ],
+      "id": "70e68aaa-2414-491a-911d-0a642b78a4dd",
+      "name": "Validate customer information"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"status\": \"invalid_request\",\n  \"response\": $json.validation_message,\n  \"requires_human\": false\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        720,
+        -128
+      ],
+      "id": "4f7aae9d-b3e9-4526-916a-2260972eaeb1",
+      "name": "Return incomplete enquiry"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ncEUQPTlVcvHY6_XJiD9BamV6ZTEgB0b7Djsi08X9Ug",
+          "mode": "list",
+          "cachedResultName": "BrightWeb Customer Support Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ncEUQPTlVcvHY6_XJiD9BamV6ZTEgB0b7Djsi08X9Ug/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Support Conversations",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ncEUQPTlVcvHY6_XJiD9BamV6ZTEgB0b7Djsi08X9Ug/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer_name": "={{ $json.customer_name }}",
+            "email": "={{ $json.email }}",
+            "question": "={{ $json.question }}",
+            "response": "={{ $json.response }}",
+            "status": "={{ $json.status }}",
+            "requires_human": "={{ $json.requires_human }}",
+            "reason": "={{ $json.reason }}",
+            "created_at": "={{ $now.toISO() }}",
+            "conversation_id": "={{ $json.conversation_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "question",
+              "displayName": "question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "response",
+              "displayName": "response",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requires_human",
+              "displayName": "requires_human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2192,
+        -320
+      ],
+      "id": "4408b6a7-b9a3-43e9-bbf1-efa31237371a",
+      "name": "Log customer conversation",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const name = String($json.customer_name ?? \"\").trim();\nconst email = String($json.email ?? \"\").trim().toLowerCase();\nconst question = String($json.question ?? \"\").trim();\nconst conversationId = String($json.conversation_id ?? \"\").trim();\n\nconst errors = [];\n\nif (!name) {\n  errors.push(\"Customer name is required.\");\n}\n\nif (!email) {\n  errors.push(\"Email address is required.\");\n} else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {\n  errors.push(\"Please provide a valid email address.\");\n}\n\nif (!question) {\n  errors.push(\"Customer question is required.\");\n}\n\nif (!conversationId) {\n  errors.push(\"Conversation ID is required.\");\n}\n\nif (name.length > 100) {\n  errors.push(\"Customer name is too long.\");\n}\n\nif (email.length > 254) {\n  errors.push(\"Email address is too long.\");\n}\n\nif (question.length > 5000) {\n  errors.push(\"Your question exceeds the maximum length.\");\n}\n\nreturn {\n  json: {\n    ...$json,\n    customer_name: name,\n    email,\n    question,\n    conversation_id: conversationId,\n    is_valid: errors.length === 0,\n    validation_message: errors.join(\" \")\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        -224
+      ],
+      "id": "1b68e238-f579-4c05-8bd3-83827fd3239b",
+      "name": "Normalize and Validate Input"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78",
+          "mode": "list",
+          "cachedResultName": "BrightWeb Conversation History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "conversation_id",
+              "lookupValue": "={{ $('Extract Customer Question').first().json.conversation_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -544
+      ],
+      "id": "407d6c73-23f1-4e77-936e-82c7e7a4f281",
+      "name": "Retrieve conversation history",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const customer = $('Prepare Business Knowledge').first().json;\n\nconst history = $('Retrieve conversation history')\n  .all()\n  .map(item => item.json)\n  .filter(item => item.message && item.role)\n  .map(item => ({\n    role: item.role,\n    message: item.message\n  }));\n\nconst conversationHistory = history\n  .slice(-10)\n  .map(item => `${item.role}: ${item.message}`)\n  .join('\\n');\n\nreturn [{\n  json: {\n    ...customer,\n    conversation_history: conversationHistory || \"No previous conversation.\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        -544
+      ],
+      "id": "af035e63-7bf2-4f17-942f-620555715a2b",
+      "name": "Prepare conversation context"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().flatMap(item => {\n  const data = item.json;\n  const timestamp = new Date().toISOString();\n\n  return [\n    {\n      json: {\n        conversation_id: data.conversation_id,\n        customer_name: data.customer_name,\n        role: \"user\",\n        message: data.question,\n        created_at: timestamp\n      }\n    },\n    {\n      json: {\n        conversation_id: data.conversation_id,\n        customer_name: data.customer_name,\n        role: \"assistant\",\n        message: data.response,\n        created_at: timestamp\n      }\n    }\n  ];\n});"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        -624
+      ],
+      "id": "18b946e1-631b-4efb-beb1-912b05bae213",
+      "name": "Prepare messages for memory"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78",
+          "mode": "list",
+          "cachedResultName": "BrightWeb Conversation History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Messages",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15aWxq5pDbwJLYnAsNwd7G1s2pybks1zJRWkhWD45s78/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "conversation_id": "={{ $json.conversation_id }}",
+            "customer_name": "={{ $json.customer_name }}",
+            "role": "={{ $json.role }}",
+            "message": "={{ $json.message }}",
+            "created_at": "={{ $json.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "conversation_id",
+              "displayName": "conversation_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "role",
+              "displayName": "role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2480,
+        -624
+      ],
+      "id": "01a13f5a-a850-4863-8454-fdaeeb9c2046",
+      "name": "save conversation memory",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "SWuYHrEaCq6JL0Q4",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Customer Question",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Customer Question": {
+      "main": [
+        [
+          {
+            "node": "Normalize and Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Business Knowledge": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Retrieve conversation history",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate customer support response",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate customer support response": {
+      "main": [
+        [
+          {
+            "node": "Parse support response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse support response": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Log customer conversation",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare messages for memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check human escalation": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Return human escalation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return AI response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Validate customer information": {
+      "main": [
+        [
+          {
+            "node": "Prepare Business Knowledge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return incomplete enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log customer conversation": {
+      "main": [
+        [
+          {
+            "node": "check human escalation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize and Validate Input": {
+      "main": [
+        [
+          {
+            "node": "Validate customer information",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve conversation history": {
+      "main": [
+        [
+          {
+            "node": "Prepare conversation context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare conversation context": {
+      "main": [
+        [
+          {
+            "node": "Generate customer support response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare messages for memory": {
+      "main": [
+        [
+          {
+            "node": "save conversation memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ec78f41f-ed8d-43c2-98af-6c705f588874",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3297264af52c37899343ad0383dd5de333159ba0f292b05d9215ee7e685e5e2"
+  },
+  "nodeGroups": [],
+  "id": "VAJiBLD5Q8qOfN71",
+  "tags": []
+}
